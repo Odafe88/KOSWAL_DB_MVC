@@ -1,0 +1,69 @@
+@model HeaderLockViewModel
+
+<div id="lockModal" class="modal-overlay">
+    <div class="modal-box">
+        <button onclick="closeModal()">X</button>
+
+        <div id="passcodeSection">
+            <h3>Enter Passcode</h3>
+            <input type="password" id="passcode" />
+            <button onclick="validatePasscode()">Validate</button>
+        </div>
+
+        <div id="settingsSection" style="display:none;">
+            <h3>Update Settings</h3>
+
+            <input type="email" id="email" placeholder="New Email" />
+            <button onclick="updateEmail()">Update Email</button>
+
+            <button onclick="sendReset()">Send Reset Link</button>
+
+            <p id="successMsg"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+function validatePasscode() {
+    fetch('/Company/ValidatePasscode', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+            companyCode: "@Model.CompanyCode",
+            passcode: document.getElementById("passcode").value
+        })
+    })
+    .then(res => res.json())
+    .then(res => {
+        if (res.success) {
+            document.getElementById("passcodeSection").style.display = "none";
+            document.getElementById("settingsSection").style.display = "block";
+        } else {
+            alert("Invalid passcode");
+        }
+    });
+}
+
+function updateEmail() {
+    fetch('/Company/UpdateEmail', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+            companyCode: "@Model.CompanyCode",
+            email: document.getElementById("email").value
+        })
+    }).then(() => {
+        document.getElementById("successMsg").innerText = "Email updated!";
+    });
+}
+
+function sendReset() {
+    fetch('/Company/SendResetLink', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ companyCode: "@Model.CompanyCode" })
+    }).then(() => {
+        document.getElementById("successMsg").innerText = "Reset link sent!";
+    });
+}
+</script>

@@ -1,0 +1,61 @@
+@model CITTADB_MVC.Models.ModuleDashboardDto
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<partial name="_HeaderLockModal" />
+
+<div class="container mx-auto p-4">
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-bold">Dashboard</h1>
+        <form asp-action="Refresh" method="post">
+            <input type="hidden" name="moduleId" value="@ViewContext.RouteData.Values["moduleId"]" />
+            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Refresh</button>
+        </form>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+        @for (int i = 0; i < Model.Kpis.Count; i++)
+        {
+            var kpi = Model.Kpis[i];
+            <div class="bg-white p-4 rounded-lg shadow">
+                <h3 class="text-lg font-semibold">@kpi.Name</h3>
+                <p class="text-2xl">@(kpi.DashboardValues.Any() ? kpi.DashboardValues.Last().Value : 0)</p>
+            </div>
+        }
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        @for (int i = 0; i < Model.Charts.Count; i++)
+        {
+            var chart = Model.Charts[i];
+            <div class="bg-white p-4 rounded-lg shadow">
+                <h3 class="text-lg font-semibold">@chart.Name</h3>
+                <canvas id="chart-@i" width="400" height="200"></canvas>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const chartsData = @Html.Raw(ViewBag.ChartsJson);
+        chartsData.forEach((chart, index) => {
+            const ctx = document.getElementById('chart-' + index).getContext('2d');
+            new Chart(ctx, {
+                type: chart.chartType,
+                data: {
+                    labels: chart.labels,
+                    datasets: [{
+                        label: chart.name,
+                        data: chart.data,
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    }]
+                }
+            });
+        });
+    </script>
+}

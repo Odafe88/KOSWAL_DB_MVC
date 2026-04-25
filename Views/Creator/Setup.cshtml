@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "Creator Setup";
+}
+
+<div class="container mx-auto p-4">
+    <h1 class="text-2xl font-bold mb-4">Creator Setup</h1>
+
+    <div class="tabs">
+        <button class="tab-button active" onclick="showTab('modules')">Modules</button>
+        <button class="tab-button" onclick="showTab('email')">Email Settings</button>
+    </div>
+
+    <div id="modules-tab" class="tab-content">
+        <h2>Modules</h2>
+        <ul>
+            @if (ViewBag.Modules != null)
+            {
+                foreach (var module in ViewBag.Modules)
+                {
+                    <li>@module.Name</li>
+                }
+            }
+        </ul>
+        <form asp-action="Setup" method="post">
+            <input type="hidden" name="action" value="addModule" />
+            <input name="newModule" placeholder="New Module Name" class="border p-2" />
+            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Add Module</button>
+        </form>
+    </div>
+
+    <div id="email-tab" class="tab-content" style="display:none;">
+        <h2>Email Settings</h2>
+        <form asp-action="Setup" method="post">
+            <input type="hidden" name="action" value="updateEmail" />
+            <div class="mb-4">
+                <label>Sender Email</label>
+                <input name="senderEmail" value="@ViewBag.EmailSettings?.SenderEmail" class="border p-2 w-full" />
+            </div>
+            <div class="mb-4">
+                <label>Receiver Email</label>
+                <input name="receiverEmail" value="@ViewBag.EmailSettings?.ReceiverEmail" class="border p-2 w-full" />
+            </div>
+            <div class="mb-4">
+                <label>SMTP Host</label>
+                <input name="smtpHost" value="@ViewBag.EmailSettings?.SmtpHost" class="border p-2 w-full" />
+            </div>
+            <div class="mb-4">
+                <label>SMTP Port</label>
+                <input name="smtpPort" type="number" value="@ViewBag.EmailSettings?.SmtpPort" class="border p-2 w-full" />
+            </div>
+            <div class="mb-4">
+                <label>SMTP Username</label>
+                <input name="smtpUsername" value="@ViewBag.EmailSettings?.SmtpUsername" class="border p-2 w-full" />
+            </div>
+            <div class="mb-4">
+                <label>SMTP Password</label>
+                <input name="smtpPassword" type="password" value="@ViewBag.EmailSettings?.SmtpPassword" class="border p-2 w-full" />
+            </div>
+            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Update</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tab + '-tab').style.display = 'block';
+            event.target.classList.add('active');
+        }
+    </script>
+}

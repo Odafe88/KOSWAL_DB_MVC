@@ -1,0 +1,46 @@
+@model CITTADB_MVC.Models.ViewModels.ModuleSetupViewModel
+
+@{
+    ViewData["Title"] = "Module Setup";
+}
+
+<div class="container mx-auto p-4">
+    <h1 class="text-2xl font-bold mb-4">Module Setup</h1>
+
+    <form asp-action="SaveSetup" method="post">
+        <input type="hidden" asp-for="ModuleId" />
+
+        <h2>KPIs</h2>
+        @for (int i = 0; i < Model.Kpis.Count; i++)
+        {
+            <div class="mb-4">
+                <label asp-for="@Model.Kpis[i].Name">KPI @(i+1) Name</label>
+                <input asp-for="@Model.Kpis[i].Name" class="border p-2 w-full" />
+                <label asp-for="@Model.Kpis[i].SqlQuery">SQL Query</label>
+                <textarea asp-for="@Model.Kpis[i].SqlQuery" class="border p-2 w-full"></textarea>
+                <!-- Add date fields, format -->
+            </div>
+        }
+
+        <h2>Charts</h2>
+        @for (int i = 0; i < Model.Charts.Count; i++)
+        {
+            <div class="mb-4">
+                <label asp-for="@Model.Charts[i].Name">Chart @(i+1) Name</label>
+                <input asp-for="@Model.Charts[i].Name" class="border p-2 w-full" />
+                <label asp-for="@Model.Charts[i].ChartType">Chart Type</label>
+                <select asp-for="@Model.Charts[i].ChartType" class="border p-2">
+                    <option value="Bar">Bar</option>
+                    <option value="Line">Line</option>
+                    <option value="Pie">Pie</option>
+                    <option value="Doughnut">Doughnut</option>
+                </select>
+                <label asp-for="@Model.Charts[i].SqlQuery">SQL Query</label>
+                <textarea asp-for="@Model.Charts[i].SqlQuery" class="border p-2 w-full"></textarea>
+                <!-- Add date fields -->
+            </div>
+        }
+
+        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Save</button>
+    </form>
+</div>

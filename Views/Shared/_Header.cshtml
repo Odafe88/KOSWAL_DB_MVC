@@ -1,0 +1,42 @@
+@using CITTADB_MVC.Models
+@model HeaderViewModel
+
+@{
+    var currentPath = Context.Request.Path.Value?.ToLower();
+    var containsSetup = currentPath != null && currentPath.Contains("setup");
+}
+
+<div class="w-full bg-white p-4 flex items-center justify-between">
+    
+    <!-- Left -->
+    <div class="flex items-center gap-3">
+        <p class="text-lg hidden md:block font-medium">@Model.Name</p>
+
+        @if (!containsSetup)
+        {
+            <a href="@Url.Action("Setup", "Dashboard", new { id = Model.Id })"
+               class="hover:scale-105 transition-all font-medium md:text-sm text-xs border border-slate-300 p-2 px-4 shadow-sm cursor-pointer hover:bg-[#DF9706] hover:text-white flex items-center gap-2 rounded-lg">
+                <span>🔧</span>
+                Go to Setup
+            </a>
+        }
+        else
+        {
+            <a href="@Url.Action("Index", "Dashboard", new { id = Model.Id })"
+               class="hover:scale-105 transition-all font-medium md:text-sm text-xs border border-slate-300 p-2 px-4 shadow-sm cursor-pointer hover:bg-[#DF9706] hover:text-white flex items-center gap-2 rounded-lg">
+                <span>📊</span>
+                Go to Dashboard
+            </a>
+        }
+    </div>
+
+    <!-- Right -->
+    <div class="flex items-center gap-5">
+        <div class="h-4 w-px bg-gray-300"></div>
+
+        <div class="hidden sm:block">
+            <p class="text-xs font-medium text-[#DF9706]">Welcome</p>
+            <p class="text-sm font-medium">@Model.Company</p>
+        </div>
+    </div>
+</div>

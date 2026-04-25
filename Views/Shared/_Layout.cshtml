@@ -1,0 +1,43 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CITTADB_MVC</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CITTADB_MVC.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        @if (User.Identity?.IsAuthenticated ?? false)
+        {
+            <partial name="_Header" />
+        }
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="flex items-center justify-end p-5 gap-4 bg-gray-50/80 backdrop-blur-sm border-t border-gray-100">
+            <p class="text-[10px] text-black/30 uppercase tracking-widest">
+                &copy; @DateTime.Now.Year CittaDash
+            </p>
+            <div class="h-3 w-px bg-gray-300"></div>
+            <p class="text-xs text-black/50">
+                <span class="italic font-light">Powered by </span>
+                <span class="font-bold text-[#15A1E1]">Citta</span>
+                <span class="font-bold text-[#DF9706]">Erp</span>
+            </p>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

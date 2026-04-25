@@ -1,0 +1,130 @@
+@using CITTADB_MVC.Models.ViewModels
+@model ChartViewModel
+
+<div class="chart-container border rounded p-3 bg-white">
+    <div class="text-xs text-gray-400 mb-2 flex justify-between">
+        <span>Preview (@Model.Data.Count items)</span>
+        <span class="badge">@Model.ChartType</span>
+    </div>
+
+    <canvas id="chart-@Guid.NewGuid()" class="chart-canvas" height="200"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+(function () {
+    const canvas = document.currentScript.previousElementSibling.querySelector("canvas");
+    const rawData = @Html.Raw(Json.Serialize(Model.Data));
+    const chartType = "@Model.ChartType";
+
+    const labels = [...new Set(rawData.map(x => x.category))];
+    const hasSeries = rawData.some(x => x.series);
+
+    const colors = (i) => `hsl(${i * 60}, 70%, 50%)`;
+
+    function buildDatasets() {
+        if (hasSeries) {
+            const seriesNames = [...new Set(rawData.map(x => x.series))];
+
+            return seriesNames.map((series, i) => ({
+                label: series,
+                data: labels.map(l => {
+                    const row = rawData.find(x => x.category === l && x.series === series);
+                    return row ? Number(row.value) : 0;
+                }),
+                backgroundColor: colors(i),
+                borderColor: colors(i),
+                fill: chartType === "Area",
+                tension: 0.4
+            }));
+        }
+
+        return [{
+            label: "Value",
+            data: labels.map(l => {
+                const row = rawData.find(x => x.category === l);
+                return row ? Number(row.value) : 0;
+            }),
+            backgroundColor: labels.map((_, i) => colors(i)),
+            borderColor: "#fff",
+            borderWidth: 2,
+            fill: chartType === "Area"
+        }];
+    }
+
+    let config = {
+        type: "bar",
+        data: {
+            labels,
+            datasets: buildDatasets()
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: "bottom" }
+            }
+        }
+    };
+
+    // 🔥 Handle ALL chart types
+    switch (chartType) {
+
+        case "Pie":
+            config.type = "pie";
+            break;
+
+        case "Donut":
+            config.type = "doughnut";
+            break;
+
+        case "Line":
+        case "MultiLine":
+            config.type = "line";
+            break;
+
+        case "Area":
+            config.type = "line";
+            config.data.datasets.forEach(d => d.fill = true);
+            break;
+
+        case "Radar":
+            config.type = "radar";
+            break;
+
+        case "PolarArea":
+            config.type = "polarArea";
+            break;
+
+        case "StackedBar":
+            config.type = "bar";
+            config.options.scales = {
+                x: { stacked: true },
+                y: { stacked: true }
+            };
+            break;
+
+        case "HorizontalBar":
+            config.type = "bar";
+            config.options.indexAxis = "y";
+            break;
+
+        case "Scatter":
+        case "Bubble":
+            config.type = "scatter";
+            config.data.datasets = [{
+                label: "Data",
+                data: rawData.map((d, i) => ({
+                    x: i,
+                    y: Number(d.value),
+                    r: chartType === "Bubble" ? Math.max(5, d.value / 10) : 5
+                })),
+                backgroundColor: rawData.map((_, i) => colors(i))
+            }];
+            break;
+    }
+
+    new Chart(canvas, config);
+})();
+</script>

@@ -1,0 +1,167 @@
+@model CITTADB_MVC.Models.LoginRequest
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="min-h-screen flex items-center justify-center bg-gray-100">
+    <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+        <div class="text-center mb-6">
+            <img src="~/images/cd.png" alt="Logo" class="mx-auto mb-4 w-16 h-16" />
+            <h2 class="text-2xl font-bold text-gray-800">Login</h2>
+        </div>
+
+        <form id="loginForm" method="post" action="/Account/Login">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-4">
+                <label asp-for="org_code" class="block text-gray-700">Company Code</label>
+                <input asp-for="org_code" autocomplete="off"
+                       class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <span asp-validation-for="org_code" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="staffCode" class="block text-gray-700">Staff Code</label>
+                <input asp-for="staffCode" autocomplete="off"
+                       class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <span asp-validation-for="staffCode" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-gray-700">Password</label>
+                {{-- Visible password field (NOT bound to model) --}}
+                <input id="rawPassword" type="password" autocomplete="current-password"
+                       class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                {{-- Hidden field bound to model — receives the encrypted value before submit --}}
+                <input asp-for="password" id="encryptedPassword" type="hidden" />
+                <span asp-validation-for="password" class="text-red-500 text-sm"></span>
+            </div>
+
+            <input asp-for="timestamp" id="timestamp" type="hidden" />
+
+            @* Server-side model errors (e.g. wrong credentials) *@
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <p class="text-red-600 text-sm">@error.ErrorMessage</p>
+                    }
+                </div>
+            }
+
+            <div id="loginError" class="mb-4 text-red-600 text-sm hidden"></div>
+
+            <button type="submit" id="loginBtn"
+                    class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600"
+                    style="transition: all 0.3s;">
+                <span id="btnText">Login</span>
+                <span id="btnLoader" class="hidden">Logging in...</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        const seed   = "2uoP0C1tH3x2God0";
+        const seediv = "12o4qXCd012E05r6";
+
+        function showError(message) {
+            const el = document.getElementById("loginError");
+            if (el) {
+                el.textContent = message;
+                el.classList.remove("hidden");
+            }
+            console.error("[Login]", message);
+        }
+
+        function setButtonLoading(isLoading) {
+            const btn     = document.getElementById("loginBtn");
+            const btnText = document.getElementById("btnText");
+            const loader  = document.getElementById("btnLoader");
+
+            btn.disabled      = isLoading;
+            btn.style.opacity = isLoading ? "0.7" : "1";
+            btn.style.cursor  = isLoading ? "not-allowed" : "pointer";
+            btnText.classList.toggle("hidden", isLoading);
+            loader.classList.toggle("hidden", !isLoading);
+        }
+
+        function get_encrytvalue(pass4, pkey) {
+            pkey = pkey.substring(0, 16);
+            const key = CryptoJS.enc.Utf8.parse(pkey);
+            const iv  = CryptoJS.enc.Utf8.parse(seediv);
+            return CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(pass4), key, {
+                iv,
+                mode:    CryptoJS.mode.CBC,
+                padding: CryptoJS.pad.Pkcs7,
+            }).toString();
+        }
+
+        function encry_inputpass(d1, u1, p1, t1) {
+            const val = p1 + u1 + d1;
+            let enc   = get_encrytvalue(val, seed);
+            enc       = get_encrytvalue(enc, t1 + seed);
+            return enc;
+        }
+
+        function generateTimestamp() {
+            const now = new Date();
+            const hh  = ("0" + now.getHours()).slice(-2);
+            const mm  = ("0" + now.getMinutes()).slice(-2);
+            const ss  = ("0" + now.getSeconds()).slice(-2);
+            return mm + ss + hh;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("loginForm");
+
+            if (!form) {
+                console.error("[Login] Form not found.");
+                return;
+            }
+
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                const errorDiv = document.getElementById("loginError");
+                errorDiv.classList.add("hidden");
+                errorDiv.textContent = "";
+
+                try {
+                    if (typeof CryptoJS === "undefined") {
+                        throw new Error("CryptoJS failed to load. Please refresh the page.");
+                    }
+
+                    const companyCode = form.elements["org_code"].value?.trim();
+                    const staffCode   = form.elements["staffCode"].value?.trim();
+                    const rawPassword = document.getElementById("rawPassword").value;
+
+                    if (!companyCode) throw new Error("Company Code is required.");
+                    if (!staffCode)   throw new Error("Staff Code is required.");
+                    if (!rawPassword) throw new Error("Password is required.");
+
+                    // Encrypt password and set hidden fields
+                    const timestamp      = generateTimestamp();
+                    const encryptedValue = encry_inputpass(companyCode, staffCode, rawPassword, timestamp);
+
+                    document.getElementById("encryptedPassword").value = encryptedValue;
+                    document.getElementById("timestamp").value          = timestamp;
+
+                    setButtonLoading(true);
+
+                    // Normal MVC form POST — controller handles session + redirect
+                    form.submit();
+
+                } catch (error) {
+                    showError(error.message);
+                    console.error("[Login]", error);
+                }
+            });
+        });
+    </script>
+}
